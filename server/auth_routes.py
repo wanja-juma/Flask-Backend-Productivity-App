@@ -21,8 +21,7 @@ EMAIL_PATTERN = re.compile(
 
 
 def clean_email(value):
-    """Remove spaces and convert an email to lowercase."""
-
+    
     return str(value or "").strip().lower()
 
 
@@ -114,7 +113,6 @@ class LoginResource(Resource):
                 "error": "Invalid login credentials."
             }, 401
 
-        # Flask-JWT-Extended expects the subject to be a string.
         identity = str(user.id)
 
         access_token = create_access_token(

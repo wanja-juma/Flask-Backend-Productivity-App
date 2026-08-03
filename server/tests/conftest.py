@@ -120,8 +120,8 @@ def client(app):
 
 def register_user(
     client,
-    username="alice",
-    email="alice@example.com",
+    username="wanja",
+    email="wanja@juma.com",
     password="Password123!"
 ):
 
@@ -137,7 +137,7 @@ def register_user(
 
 def login_user(
     client,
-    email="alice@example.com",
+    email="wanja@juma.com",
     password="Password123!"
 ):
     
@@ -152,8 +152,8 @@ def login_user(
 
 def register_and_login(
     client,
-    username="alice",
-    email="alice@example.com",
+    username="wanja",
+    email="wanja@juma.com",
     password="Password123!"
 ):
     
@@ -184,15 +184,13 @@ def register_and_login(
 
 @pytest.fixture()
 def tokens(client):
-    """Register Alice and provide her tokens."""
 
     return register_and_login(client)
 
 
 @pytest.fixture()
 def auth_header(tokens):
-    """Return an access-token Authorization header."""
-
+    
     return {
         "Authorization": (
             f'Bearer {tokens["access_token"]}'

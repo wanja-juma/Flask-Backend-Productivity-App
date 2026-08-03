@@ -74,7 +74,6 @@ class TaskListResource(Resource):
 
         page = max(page, 1)
 
-        # Allow between 1 and 100 tasks per page.
         per_page = min(max(per_page, 1), 100)
 
         pagination = (
@@ -127,7 +126,7 @@ class TaskListResource(Resource):
                 "completed",
                 False
             ),
-            # The user ID comes from the JWT, not request JSON.
+        
             user_id=current_user_id()
         )
 
@@ -141,7 +140,6 @@ class TaskListResource(Resource):
 
 class TaskResource(Resource):
 
-    # Protect every method in this resource.
     method_decorators = [jwt_required()]
 
     def get(self, task_id):
@@ -166,7 +164,6 @@ class TaskResource(Resource):
 
         data = request.get_json(silent=True) or {}
 
-        # Users may edit only these fields.
         allowed_fields = {
             "title",
             "description",

@@ -4,6 +4,7 @@ from conftest import (
     register_user
 )
 from models import Task, TokenBlocklist, User
+from extensions import db
 
 
 class TestAuthentication:
@@ -16,10 +17,9 @@ class TestAuthentication:
         data = response.get_json()
 
         assert data["message"] == "Registration successful."
-        assert data["user"]["username"] == "alice"
-        assert data["user"]["email"] == "alice@example.com"
+        assert data["user"]["username"] == "wanja"
+        assert data["user"]["email"] == "wanja@juma.com"
 
-        # The API must never return the password hash.
         assert "password" not in data["user"]
         assert "password_hash" not in data["user"]
 
@@ -28,15 +28,14 @@ class TestAuthentication:
 
         with app.app_context():
             user = User.query.filter_by(
-                email="alice@example.com"
+                email="wanja@juma.com"
             ).first()
 
             assert user is not None
 
-            # The original password must not be stored directly.
+    
             assert user.password_hash != "Password123!"
 
-            # The hash should still validate the correct password.
             assert user.check_password("Password123!") is True
             assert user.check_password("WrongPassword") is False
 
@@ -46,7 +45,7 @@ class TestAuthentication:
         second_response = register_user(
             client,
             username="another-user",
-            email="alice@example.com"
+            email="wanja@juma.com"
         )
 
         assert first_response.status_code == 201
@@ -63,7 +62,7 @@ class TestAuthentication:
 
         assert "access_token" in data
         assert "refresh_token" in data
-        assert data["user"]["email"] == "alice@example.com"
+        assert data["user"]["email"] == "wanja@juma.com"
 
     def test_invalid_login_is_rejected(self, client):
         register_user(client)
@@ -88,8 +87,8 @@ class TestAuthentication:
 
         data = response.get_json()
 
-        assert data["user"]["username"] == "alice"
-        assert data["user"]["email"] == "alice@example.com"
+        assert data["user"]["username"] == "wanja"
+        assert data["user"]["email"] == "wanja@juma.com"
 
     def test_refresh_access_token(self, client, tokens):
         refresh_header = {
@@ -122,7 +121,6 @@ class TestAuthentication:
         with app.app_context():
             assert TokenBlocklist.query.count() == 1
 
-        # The logged-out token should no longer work.
         tasks_response = client.get(
             "/tasks",
             headers=auth_header
@@ -260,60 +258,58 @@ class TestTaskProtection:
         self,
         client
     ):
-        alice_tokens = register_and_login(
+        wanja_tokens = register_and_login(
             client,
-            username="alice",
-            email="alice@example.com"
+            username="wanja",
+            email="wanja@juma.com"
         )
 
-        alice_header = {
+        wanja_header = {
             "Authorization": (
-                f'Bearer {alice_tokens["access_token"]}'
+                f'Bearer {wanja_tokens["access_token"]}'
             )
         }
 
         create_response = client.post(
             "/tasks",
-            headers=alice_header,
+            headers=wanja_header,
             json={
-                "title": "Alice's private task"
+                "title": "Wanja's private task"
             }
         )
 
         task_id = create_response.get_json()["task"]["id"]
 
-        bob_tokens = register_and_login(
+        dan_tokens = register_and_login(
             client,
-            username="bobby",
-            email="bob@example.com"
+            username="Danny",
+            email="dan@danny.com"
         )
 
-        bob_header = {
+        dan_header = {
             "Authorization": (
-                f'Bearer {bob_tokens["access_token"]}'
+                f'Bearer {dan_tokens["access_token"]}'
             )
         }
 
         get_response = client.get(
             f"/tasks/{task_id}",
-            headers=bob_header
+            headers=dan_header
         )
 
         patch_response = client.patch(
             f"/tasks/{task_id}",
-            headers=bob_header,
+            headers=dan_header,
             json={
-                "title": "Bob changed this"
+                "title": "Dan changed this"
             }
         )
 
         delete_response = client.delete(
             f"/tasks/{task_id}",
-            headers=bob_header
+            headers=dan_header
         )
 
-        # Return 404 so the API does not reveal that another
-        # user's task exists.
         assert get_response.status_code == 404
         assert patch_response.status_code == 404
         assert delete_response.status_code == 404
@@ -361,49 +357,49 @@ class TestTaskPagination:
         self,
         client
     ):
-        alice_tokens = register_and_login(
+        wanja_tokens = register_and_login(
             client,
-            username="alice",
-            email="alice@example.com"
+            username="wanja",
+            email="wanja@juma.com"
         )
 
-        alice_header = {
+        wanja_header = {
             "Authorization": (
-                f'Bearer {alice_tokens["access_token"]}'
+                f'Bearer {wanja_tokens["access_token"]}'
             )
         }
 
         client.post(
             "/tasks",
-            headers=alice_header,
+            headers=wanja_header,
             json={
-                "title": "Alice's task"
+                "title": "Wanja's task"
             }
         )
 
-        bob_tokens = register_and_login(
+        dan_tokens = register_and_login(
             client,
-            username="bobby",
-            email="bob@example.com"
+            username="Danny",
+            email="dan@danny.com"
         )
 
-        bob_header = {
+        dan_header = {
             "Authorization": (
-                f'Bearer {bob_tokens["access_token"]}'
+                f'Bearer {dan_tokens["access_token"]}'
             )
         }
 
         client.post(
             "/tasks",
-            headers=bob_header,
+            headers=dan_header,
             json={
-                "title": "Bob's task"
+                "title": "Dan's task"
             }
         )
 
         response = client.get(
             "/tasks",
-            headers=alice_header
+            headers=wanja_header
         )
 
         assert response.status_code == 200
@@ -412,4 +408,4 @@ class TestTaskPagination:
 
         assert data["pagination"]["total_items"] == 1
         assert len(data["tasks"]) == 1
-        assert data["tasks"][0]["title"] == "Alice's task"
+        assert data["tasks"][0]["title"] == "Wanja's task"

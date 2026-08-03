@@ -44,23 +44,20 @@ class User(db.Model):
     )
 
     def set_password(self, password):
-        """Hash and store the user's password."""
-
+        
         self.password_hash = bcrypt.generate_password_hash(
             password
         ).decode("utf-8")
 
     def check_password(self, password):
-        """Check whether a supplied password matches the hash."""
-
+        
         return bcrypt.check_password_hash(
             self.password_hash,
             password
         )
 
     def to_dict(self):
-        """Return safe user information."""
-
+        
         return {
             "id": self.id,
             "username": self.username,
@@ -137,13 +134,7 @@ class Task(db.Model):
 
 
 class TokenBlocklist(db.Model):
-    """
-    Stores revoked JWT identifiers.
-
-    When a user logs out, the token's unique JTI value is
-    stored here so that the token cannot be used again.
-    """
-
+   
     __tablename__ = "token_blocklist"
 
     id = db.Column(
