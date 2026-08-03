@@ -56,6 +56,11 @@ from auth_routes import (
     RegisterResource
 )
 
+from task_routes import (
+    TaskListResource,
+    TaskResource
+)
+
 api.add_resource(
     RegisterResource,
     "/auth/register"
@@ -79,6 +84,16 @@ api.add_resource(
 api.add_resource(
     LogoutResource,
     "/auth/logout"
+)
+
+api.add_resource(
+    TaskListResource,
+    "/tasks"
+)
+
+api.add_resource(
+    TaskResource,
+    "/tasks/<int:task_id>"
 )
 
 
