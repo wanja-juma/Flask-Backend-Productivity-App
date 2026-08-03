@@ -1,5 +1,6 @@
 from flask import Flask
 from flask_cors import CORS
+from flask_restful import Api
 
 from config import Config
 from extensions import (
@@ -42,8 +43,43 @@ def create_app(config_class=Config):
 
 
 app = create_app()
+api = Api(app)
+
 
 from models import Task, TokenBlocklist, User
+
+from auth_routes import (
+    CurrentUserResource,
+    LoginResource,
+    LogoutResource,
+    RefreshResource,
+    RegisterResource
+)
+
+api.add_resource(
+    RegisterResource,
+    "/auth/register"
+)
+
+api.add_resource(
+    LoginResource,
+    "/auth/login"
+)
+
+api.add_resource(
+    RefreshResource,
+    "/auth/refresh"
+)
+
+api.add_resource(
+    CurrentUserResource,
+    "/auth/me"
+)
+
+api.add_resource(
+    LogoutResource,
+    "/auth/logout"
+)
 
 
 if __name__ == "__main__":
